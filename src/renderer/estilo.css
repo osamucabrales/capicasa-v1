@@ -1,0 +1,599 @@
+/* CapiCasa — a janela e transparente; so a capivara e o balao aparecem. */
+
+/* Fontes pixeladas de videogame antigo (SIL OFL — ver assets/fontes/LICENCA.md).
+   A Press Start 2P e a cara do fliperama e le bem em 8px; a Silkscreen fica de
+   reserva (ela desenha minuscula como versalete, o que vira tudo caixa alta). */
+
+@font-face {
+  font-family: 'Press Start 2P';
+  src: url('../../assets/fontes/PressStart2P-Regular.ttf') format('truetype');
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'Silkscreen';
+  src: url('../../assets/fontes/Silkscreen-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'Silkscreen';
+  src: url('../../assets/fontes/Silkscreen-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-display: block;
+}
+
+:root {
+  --pixel-titulo: 'Press Start 2P', monospace;
+  --pixel-corpo: 'Press Start 2P', monospace;   /* mantem maiuscula e minuscula */
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: transparent;
+  overflow: hidden;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Sem suavizacao: pixel tem que ser pixel. */
+#balao, #ajustes, #entrada, #confirmacao button, .secundaria {
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+}
+
+#palco {
+  width: 100vw;
+  height: 100vh;   /* a janela cresce quando os ajustes abrem */
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+  padding: 8px;
+}
+
+/* ------------------------------------------------------------ balao */
+
+#balao {
+  position: relative;
+  max-width: 310px;
+  max-height: 210px;
+  overflow-y: auto;
+  background: rgba(255, 252, 246, 0.97);
+  color: #3a2a1c;
+  border: 2px solid #6b4a2a;
+  border-radius: 18px;
+  padding: 13px 15px;
+  font-family: var(--pixel-corpo);
+  font-size: 8px;
+  line-height: 2.1;
+  box-shadow: 0 8px 24px rgba(60, 40, 20, 0.28);
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+#balao::after {
+  content: '';
+  position: absolute;
+  bottom: -11px;
+  left: 50%;
+  margin-left: -9px;
+  border: 10px solid transparent;
+  border-top-color: #6b4a2a;
+  border-bottom: 0;
+}
+
+#balao.escondido {
+  opacity: 0;
+  transform: translateY(8px) scale(0.96);
+  pointer-events: none;
+  max-height: 0;
+  padding: 0;
+  border-width: 0;
+}
+
+#balao::-webkit-scrollbar { width: 5px; }
+#balao::-webkit-scrollbar-thumb { background: #c9b295; border-radius: 3px; }
+
+#confirmacao {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+#confirmacao.escondido { display: none; }
+
+#confirmacao button {
+  flex: 1;
+  padding: 9px 8px;
+  border: none;
+  border-radius: 10px;
+  font-family: var(--pixel-titulo);
+  font-size: 8px;
+  line-height: 1.5;
+  cursor: pointer;
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+
+#confirmacao button:active { transform: scale(0.96); }
+#sim { background: #f5c518; color: #4a3410; }
+#nao { background: #e8ded0; color: #5c4a38; }
+#confirmacao button:hover { filter: brightness(1.07); }
+
+/* ------------------------------------------------------------ ajustes */
+
+#ajustes {
+  width: 318px;
+  max-height: 430px;
+  overflow-y: auto;
+  background: rgba(255, 252, 246, 0.985);
+  border: 2px solid #6b4a2a;
+  border-radius: 18px;
+  padding: 12px 14px 14px;
+  color: #3a2a1c;
+  box-shadow: 0 10px 28px rgba(60, 40, 20, 0.3);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+#ajustes.escondido {
+  opacity: 0;
+  transform: translateY(10px) scale(0.96);
+  pointer-events: none;
+  max-height: 0;
+  padding: 0;
+  border-width: 0;
+}
+
+#ajustes::-webkit-scrollbar { width: 5px; }
+#ajustes::-webkit-scrollbar-thumb { background: #c9b295; border-radius: 3px; }
+
+/* Cada assunto e uma pagina do tamanho do painel, com botao de voltar. */
+
+#ajustes .pagina { display: block; }
+#ajustes .pagina.escondido { display: none; }
+
+#ajustes header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+#ajustes .pagina[data-pagina='principal'] header { justify-content: space-between; }
+#ajustes header h1 { flex: 1; }
+#ajustes .voltar svg { fill: #6b4a2a; }
+
+/* linha clicavel que leva para outra pagina */
+
+#ajustes .linha {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 9px 26px 10px 11px;
+  border: 1.5px solid #e0d3c0;
+  border-radius: 11px;
+  background: #fffdfa;
+  text-align: left;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+#ajustes .linha b {
+  font-family: var(--pixel-titulo);
+  font-size: 7px;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: #8a7460;
+}
+
+#ajustes .linha span {
+  display: block;
+  width: 100%;
+  font-family: var(--pixel-corpo);
+  font-size: 8px;
+  line-height: 1.6;
+  color: #3a2a1c;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#ajustes .linha::after {
+  content: '›';
+  position: absolute;
+  top: 50%;
+  right: 11px;
+  margin-top: -10px;
+  font-size: 16px;
+  color: #c4a878;
+}
+
+/* lista de opcoes de uma pagina */
+
+#ajustes .opcoes { display: flex; flex-direction: column; gap: 7px; }
+
+#ajustes .opcao {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 11px 12px;
+  border: 1.5px solid #e0d3c0;
+  border-radius: 11px;
+  background: #fffdfa;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+#ajustes .opcao:hover { border-color: #f5c518; background: #fffbf0; }
+
+#ajustes .opcao.marcada {
+  border-color: #f5c518;
+  background: #fff8e4;
+  box-shadow: inset 0 0 0 1px #f5c518;
+}
+
+#ajustes .opcao .marca {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  border: 2px solid #d8c8b0;
+  border-radius: 50%;
+}
+
+#ajustes .opcao.marcada .marca {
+  border-color: #f5c518;
+  background: #f5c518;
+  box-shadow: inset 0 0 0 2.5px #fffdfa;
+}
+
+#ajustes .opcao .texto { flex: 1; min-width: 0; }
+
+#ajustes .opcao .titulo {
+  display: block;
+  font-family: var(--pixel-corpo);
+  font-size: 8px;
+  line-height: 1.7;
+  color: #3a2a1c;
+}
+
+#ajustes .opcao .sub {
+  display: block;
+  margin-top: 3px;
+  font-family: var(--pixel-corpo);
+  font-size: 7px;
+  line-height: 1.7;
+  color: #9c8571;
+}
+
+#ajustes .opcao.indisponivel { opacity: 0.55; }
+#ajustes .opcao.indisponivel .sub { color: #b58a6a; }
+
+#ajustes .campo { margin-top: 14px; }
+
+#ajustes .campo input[type='text'] {
+  width: 100%;
+  height: 32px;
+  padding: 0 11px;
+  border: 1.5px solid #e0d3c0;
+  border-radius: 10px;
+  background: #fffdfa;
+  font-family: var(--pixel-corpo);
+  font-size: 8px;
+  color: #3a2a1c;
+  outline: none;
+}
+
+#ajustes .campo input[type='text']:focus { border-color: #f5c518; }
+#ajustes .campo input[type='text']::placeholder { color: #b8a894; }
+
+#ajustes h1 { font-family: var(--pixel-titulo); font-size: 11px; letter-spacing: 0.5px; }
+
+#ajustes .campo, #ajustes .troca { margin-top: 13px; }
+
+#ajustes label {
+  display: block;
+  font-family: var(--pixel-titulo);
+  font-size: 7px;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: #8a7460;
+  margin-bottom: 5px;
+}
+
+#ajustes label b { color: #6b4a2a; font-variant-numeric: tabular-nums; }
+
+#ajustes .linha:hover { border-color: #f5c518; background: #fffbf0; }
+
+#ajustes .dica {
+  margin-top: 6px;
+  font-family: var(--pixel-corpo);
+  font-size: 7px;
+  line-height: 1.7;
+  color: #9c8571;
+}
+
+#ajustes input[type='range'] {
+  width: 100%;
+  accent-color: #f5c518;
+  cursor: pointer;
+}
+
+#ajustes .troca {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+#ajustes .troca label { margin: 0; font-family: var(--pixel-corpo); text-transform: none; font-size: 8px; line-height: 1.6; color: #3a2a1c; letter-spacing: 0; }
+#ajustes input[type='checkbox'] { width: 16px; height: 16px; accent-color: #f5c518; cursor: pointer; }
+
+#ajustes footer {
+  display: flex;
+  gap: 7px;
+  margin-top: 14px;
+}
+
+.secundaria {
+  flex: 1;
+  padding: 7px 6px;
+  border: none;
+  border-radius: 9px;
+  background: #efe6d8;
+  color: #5c4534;
+  font-family: var(--pixel-corpo);
+  font-size: 7px;
+  line-height: 1.6;
+  cursor: pointer;
+  transition: filter 0.15s ease;
+}
+
+.secundaria:hover { filter: brightness(0.96); }
+
+/* ------------------------------------------------------------ capivara */
+
+#bicho {
+  position: relative;
+  width: 190px;
+  height: 190px;
+  cursor: grab;
+  -webkit-app-region: no-drag;
+}
+
+#bicho:active { cursor: grabbing; }
+
+#bicho img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom center;
+  filter: drop-shadow(0 6px 10px rgba(50, 30, 10, 0.3));
+  transition: opacity 0.25s ease;
+  -webkit-user-drag: none;
+}
+
+#bicho img.oculto { opacity: 0; }
+
+/* respiracao: sempre ligada, e o que faz ela parecer viva */
+#bicho.parada, #bicho.trabalhando { animation: respirar 3.4s ease-in-out infinite; }
+#bicho.pesquisando { animation: espiar 2.6s ease-in-out infinite; }
+#bicho.codando { animation: teclar 0.7s ease-in-out infinite; }
+#bicho.ouvindo { animation: atento 1.8s ease-in-out infinite; }
+#bicho.falando { animation: tagarela 0.42s ease-in-out infinite; }
+#bicho.dormindo { animation: dormir 4.5s ease-in-out infinite; }
+
+@keyframes respirar {
+  0%, 100% { transform: scale(1) translateY(0); }
+  50%      { transform: scale(1.028) translateY(-3px); }
+}
+
+@keyframes espiar {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  25%      { transform: scale(1.02) rotate(-3.5deg); }
+  75%      { transform: scale(1.02) rotate(3.5deg); }
+}
+
+@keyframes teclar {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50%      { transform: translateY(-2.5px) scale(1.012); }
+}
+
+@keyframes atento {
+  0%, 100% { transform: scale(1.03) rotate(-2deg); }
+  50%      { transform: scale(1.05) rotate(2deg); }
+}
+
+@keyframes tagarela {
+  0%, 100% { transform: scaleY(1) scaleX(1) translateY(0); }
+  50%      { transform: scaleY(0.965) scaleX(1.03) translateY(2px); }
+}
+
+@keyframes dormir {
+  0%, 100% { transform: scale(0.97) translateY(2px); opacity: 0.82; }
+  50%      { transform: scale(0.995) translateY(-1px); opacity: 0.92; }
+}
+
+/* ------------------------------------------------------------ enfeites */
+
+#zzz {
+  position: absolute;
+  top: 6px;
+  right: 4px;
+  font-family: var(--pixel-titulo);
+  font-size: 15px;
+  color: #8a6a48;
+}
+
+#zzz.escondido { display: none; }
+
+#zzz span {
+  display: inline-block;
+  animation: subir 2.6s ease-in-out infinite;
+  opacity: 0;
+}
+
+#zzz span:nth-child(2) { animation-delay: 0.55s; font-size: 15px; }
+#zzz span:nth-child(3) { animation-delay: 1.1s; font-size: 12px; }
+
+@keyframes subir {
+  0%   { opacity: 0; transform: translate(0, 6px) rotate(-8deg); }
+  35%  { opacity: 0.95; }
+  100% { opacity: 0; transform: translate(12px, -22px) rotate(14deg); }
+}
+
+/* ondas de audio: mostram que ela esta mesmo escutando */
+#ondas {
+  position: absolute;
+  bottom: -2px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 22px;
+}
+
+#ondas.escondido { display: none; }
+
+#ondas i {
+  width: 4px;
+  height: 6px;
+  border-radius: 3px;
+  background: #f5c518;
+  box-shadow: 0 0 6px rgba(245, 197, 24, 0.7);
+  animation: pulsar 0.9s ease-in-out infinite;
+}
+
+#ondas i:nth-child(2) { animation-delay: 0.12s; }
+#ondas i:nth-child(3) { animation-delay: 0.24s; }
+#ondas i:nth-child(4) { animation-delay: 0.36s; }
+#ondas i:nth-child(5) { animation-delay: 0.48s; }
+
+@keyframes pulsar {
+  0%, 100% { height: 5px; opacity: 0.55; }
+  50%      { height: 20px; opacity: 1; }
+}
+
+/* ------------------------------------------------------------ botoes redondos */
+
+.redonda {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 252, 246, 0.96);
+  box-shadow: 0 3px 10px rgba(60, 40, 20, 0.28);
+  cursor: pointer;
+  transition: transform 0.14s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.redonda svg { width: 18px; height: 18px; fill: #5c4534; }
+.redonda:hover { background: #fff; transform: translateY(-1px); }
+.redonda:active { transform: scale(0.9); }
+.redonda.pequena { width: 26px; height: 26px; box-shadow: none; background: transparent; }
+.redonda.pequena svg { width: 15px; height: 15px; }
+.redonda.pequena:hover { background: rgba(0, 0, 0, 0.06); }
+
+.redonda.perigo:hover { background: #e8543f; }
+.redonda.perigo:hover svg { fill: #fff; }
+
+/* bolinhas que surgem em cima da capivara */
+
+#acoes {
+  position: absolute;
+  top: 2px;
+  right: -4px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  opacity: 0;
+  transform: translateX(6px) scale(0.9);
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+#palco:hover #acoes {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+/* ------------------------------------------------------------ barra */
+
+#barra {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+#palco:hover #barra, #barra.fixa { opacity: 1; }
+
+/* No Meet o microfone fica vermelho quando esta mudo. Aqui igual: mudo e
+   vermelho e nao some da tela, para nunca falar achando que ela ouve. */
+
+#microfone .mic-mudo { display: none; }
+
+#microfone.mudo {
+  background: #e8543f;
+  box-shadow: 0 0 0 3px rgba(232, 84, 63, 0.22), 0 3px 10px rgba(60, 40, 20, 0.25);
+}
+
+#microfone.mudo .mic-ligado { display: none; }
+#microfone.mudo .mic-mudo { display: block; }
+#microfone.mudo svg { fill: #fff; }
+
+/* A barra do mudo precisa de um vao na cor do botao para se destacar do
+   microfone branco — e assim que o Meet desenha. */
+#microfone .mic-mudo .vao { stroke: #e8543f; stroke-width: 4.6; stroke-linecap: round; }
+#microfone .mic-mudo .risco { stroke: #fff; stroke-width: 2; stroke-linecap: round; }
+#microfone.mudo:hover .mic-mudo .vao { stroke: #d94b37; }
+#microfone.mudo:hover { background: #d94b37; }
+
+/* A barra inteira, microfone incluso, so aparece com o mouse em cima dela. */
+
+/* pulso suave enquanto ela esta ouvindo de verdade */
+#microfone.ativo {
+  background: #f5c518;
+  box-shadow: 0 0 0 4px rgba(245, 197, 24, 0.28), 0 3px 10px rgba(60, 40, 20, 0.25);
+}
+
+#entrada {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 16px;
+  background: rgba(255, 252, 246, 0.95);
+  box-shadow: 0 3px 10px rgba(60, 40, 20, 0.22);
+  font-family: var(--pixel-corpo);
+  font-size: 8px;
+  color: #3a2a1c;
+  outline: none;
+}
+
+#entrada::placeholder { color: #b8a894; }
+
+/* Só para os prints de teste: reproduz o estado de mouse-em-cima. */
+#palco.demo-hover #acoes { opacity: 1; transform: none; pointer-events: auto; }
+#palco.demo-hover #barra { opacity: 1; }

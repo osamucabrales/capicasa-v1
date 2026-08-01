@@ -1,0 +1,102 @@
+{
+  "name": "capicasa",
+  "version": "1.0.0",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node testes/lixeira.js && node testes/cerebro.js && node testes/voz.js",
+    "prints": "electron testes/visual.js",
+    "empacotar": "electron-builder --mac --win --linux",
+    "empacotar:mac": "electron-builder --mac",
+    "empacotar:win": "electron-builder --win",
+    "empacotar:linux": "electron-builder --linux"
+  },
+  "keywords": [
+    "assistente",
+    "capivara",
+    "claude",
+    "electron",
+    "voz",
+    "casa"
+  ],
+  "author": "CapiCasa",
+  "license": "MIT",
+  "description": "A capivara assistente que mora no seu computador",
+  "dependencies": {
+    "@anthropic-ai/claude-agent-sdk": "^0.3.220",
+    "msedge-tts": "^2.0.7",
+    "zod": "^4.4.3"
+  },
+  "productName": "CapiCasa",
+  "homepage": "https://github.com/osamucabrales/capicasa-v1",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/osamucabrales/capicasa-v1.git"
+  },
+  "build": {
+    "appId": "com.capicasa.app",
+    "productName": "CapiCasa",
+    "copyright": "MIT",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "!assets/originais/**",
+      "package.json",
+      "!**/node_modules/@anthropic-ai/claude-agent-sdk-*/**",
+      "!**/node_modules/**/{test,__tests__,tests,example,examples,docs}/**",
+      "!**/node_modules/**/*.{md,map,ts}"
+    ],
+    "mac": {
+      "category": "public.app-category.productivity",
+      "icon": "build/icon.icns",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "identity": "-",
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "A CapiCasa precisa do microfone para ouvir o que voce fala com ela.",
+        "NSSpeechRecognitionUsageDescription": "A CapiCasa transcreve o que voce fala para entender seus pedidos.",
+        "NSAppleEventsUsageDescription": "A CapiCasa controla outros apps quando voce pede.",
+        "LSUIElement": true
+      },
+      "entitlements": "build/entitlements.mac.plist",
+      "entitlementsInherit": "build/entitlements.mac.plist"
+    },
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "shortcutName": "CapiCasa"
+    },
+    "linux": {
+      "icon": "build/icon.png",
+      "category": "Utility",
+      "maintainer": "CapiCasa",
+      "target": [
+        "AppImage",
+        "deb"
+      ]
+    }
+  }
+}

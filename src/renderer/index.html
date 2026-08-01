@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <title>CapiCasa</title>
+  <link rel="stylesheet" href="estilo.css" />
+</head>
+<body>
+  <div id="palco">
+    <!-- balao de fala -->
+    <div id="balao" class="escondido">
+      <p id="texto"></p>
+      <div id="confirmacao" class="escondido">
+        <button id="sim">Pode fazer</button>
+        <button id="nao">Deixa quieto</button>
+      </div>
+    </div>
+
+    <!-- painel de ajustes: uma pagina por assunto -->
+    <div id="ajustes" class="escondido">
+
+      <!-- ......................................... principal -->
+      <section class="pagina" data-pagina="principal">
+        <header>
+          <h1>Ajustes</h1>
+          <button id="fechar-ajustes" title="Fechar" class="redonda pequena">
+            <svg viewBox="0 0 24 24"><path d="M18.3 5.7a1 1 0 0 0-1.4 0L12 10.6 7.1 5.7a1 1 0 1 0-1.4 1.4l4.9 4.9-4.9 4.9a1 1 0 1 0 1.4 1.4l4.9-4.9 4.9 4.9a1 1 0 0 0 1.4-1.4L13.4 12l4.9-4.9a1 1 0 0 0 0-1.4z"/></svg>
+          </button>
+        </header>
+
+        <button id="btn-projeto" class="linha">
+          <b>Onde ela trabalha</b>
+          <span id="projeto-atual">…</span>
+        </button>
+
+        <button class="linha" data-abre="voz">
+          <b>Voz dela</b>
+          <span id="voz-atual">…</span>
+        </button>
+
+        <button class="linha" data-abre="ouvidos">
+          <b>Ouvidos</b>
+          <span id="escuta-atual">…</span>
+        </button>
+
+        <button class="linha" data-abre="modo">
+          <b>Como ela age</b>
+          <span id="modo-atual">…</span>
+        </button>
+
+        <div class="campo">
+          <label for="campo-dono">Como ela te chama</label>
+          <input id="campo-dono" type="text" placeholder="seu nome (opcional)" autocomplete="off" maxlength="24" />
+        </div>
+
+        <div class="campo">
+          <label>Velocidade da fala <b id="vel-valor">1.05</b></label>
+          <input id="sel-velocidade" type="range" min="0.7" max="1.6" step="0.05" value="1.05" />
+        </div>
+
+        <div class="troca">
+          <label for="chk-sempre">Escutar ao abrir</label>
+          <input id="chk-sempre" type="checkbox" checked />
+        </div>
+
+        <div class="troca">
+          <label for="chk-topo">Sempre por cima</label>
+          <input id="chk-topo" type="checkbox" checked />
+        </div>
+
+        <footer>
+          <button id="btn-pasta" class="secundaria">Pasta da casa</button>
+          <button id="btn-config" class="secundaria">Configuração</button>
+        </footer>
+      </section>
+
+      <!-- ......................................... voz -->
+      <section class="pagina escondido" data-pagina="voz">
+        <header>
+          <button class="redonda pequena voltar" title="Voltar">
+            <svg viewBox="0 0 24 24"><path d="M15.4 4.6a1 1 0 0 0-1.4 0l-6.7 6.7a1 1 0 0 0 0 1.4l6.7 6.7a1 1 0 0 0 1.4-1.4L9.4 12l6-6a1 1 0 0 0 0-1.4z"/></svg>
+          </button>
+          <h1>Voz dela</h1>
+        </header>
+        <div class="opcoes" id="opcoes-voz"></div>
+        <p class="dica" id="voz-detalhe"></p>
+      </section>
+
+      <!-- ......................................... modo -->
+      <section class="pagina escondido" data-pagina="modo">
+        <header>
+          <button class="redonda pequena voltar" title="Voltar">
+            <svg viewBox="0 0 24 24"><path d="M15.4 4.6a1 1 0 0 0-1.4 0l-6.7 6.7a1 1 0 0 0 0 1.4l6.7 6.7a1 1 0 0 0 1.4-1.4L9.4 12l6-6a1 1 0 0 0 0-1.4z"/></svg>
+          </button>
+          <h1>Como ela age</h1>
+        </header>
+        <div class="opcoes" id="opcoes-modo"></div>
+        <p class="dica">Apagar arquivo sempre vai para a lixeira, nos dois modos — da para desfazer por 30 dias.</p>
+      </section>
+
+      <!-- ......................................... ouvidos -->
+      <section class="pagina escondido" data-pagina="ouvidos">
+        <header>
+          <button class="redonda pequena voltar" title="Voltar">
+            <svg viewBox="0 0 24 24"><path d="M15.4 4.6a1 1 0 0 0-1.4 0l-6.7 6.7a1 1 0 0 0 0 1.4l6.7 6.7a1 1 0 0 0 1.4-1.4L9.4 12l6-6a1 1 0 0 0 0-1.4z"/></svg>
+          </button>
+          <h1>Ouvidos</h1>
+        </header>
+        <div class="opcoes" id="opcoes-ouvidos"></div>
+        <p class="dica" id="escuta-detalhe"></p>
+      </section>
+    </div>
+
+    <!-- a capivara -->
+    <div id="bicho">
+      <img id="sprite-a" src="../../assets/capivara.png" alt="" />
+      <img id="sprite-b" src="../../assets/capivara.png" alt="" class="oculto" />
+
+      <div id="zzz" class="escondido"><span>z</span><span>z</span><span>z</span></div>
+      <div id="ondas" class="escondido"><i></i><i></i><i></i><i></i><i></i></div>
+
+      <!-- bolinhas que surgem ao passar o mouse -->
+      <div id="acoes">
+        <button id="btn-minimizar" class="redonda" title="Minimizar — ela continua trabalhando na barra de menu">
+          <svg viewBox="0 0 24 24"><path d="M5 11h14a1 1 0 0 1 0 2H5a1 1 0 0 1 0-2z"/></svg>
+        </button>
+        <button id="btn-ajustes" class="redonda" title="Ajustes">
+          <svg viewBox="0 0 24 24"><path d="M19.4 13a7.8 7.8 0 0 0 0-2l2-1.6a.5.5 0 0 0 .1-.6l-1.9-3.2a.5.5 0 0 0-.6-.2l-2.4 1a7.4 7.4 0 0 0-1.7-1l-.4-2.5a.5.5 0 0 0-.5-.4h-3.8a.5.5 0 0 0-.5.4l-.4 2.5a7.4 7.4 0 0 0-1.7 1l-2.4-1a.5.5 0 0 0-.6.2L2.5 8.8a.5.5 0 0 0 .1.6L4.6 11a7.8 7.8 0 0 0 0 2l-2 1.6a.5.5 0 0 0-.1.6l1.9 3.2a.5.5 0 0 0 .6.2l2.4-1a7.4 7.4 0 0 0 1.7 1l.4 2.5a.5.5 0 0 0 .5.4h3.8a.5.5 0 0 0 .5-.4l.4-2.5a7.4 7.4 0 0 0 1.7-1l2.4 1a.5.5 0 0 0 .6-.2l1.9-3.2a.5.5 0 0 0-.1-.6zM12 15.5A3.5 3.5 0 1 1 15.5 12 3.5 3.5 0 0 1 12 15.5z"/></svg>
+        </button>
+        <button id="btn-fechar" class="redonda perigo" title="Fechar a CapiCasa">
+          <svg viewBox="0 0 24 24"><path d="M18.3 5.7a1 1 0 0 0-1.4 0L12 10.6 7.1 5.7a1 1 0 1 0-1.4 1.4l4.9 4.9-4.9 4.9a1 1 0 1 0 1.4 1.4l4.9-4.9 4.9 4.9a1 1 0 0 0 1.4-1.4L13.4 12l4.9-4.9a1 1 0 0 0 0-1.4z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- barra de baixo -->
+    <div id="barra">
+      <button id="microfone" class="redonda" title="Mudo (⌘⇧C)">
+        <svg class="mic-ligado" viewBox="0 0 24 24">
+          <path d="M12 14.5a3 3 0 0 0 3-3V5.5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3z"/>
+          <path d="M17.5 11.5a5.5 5.5 0 0 1-11 0H5a7 7 0 0 0 6 6.93V21h2v-2.57a7 7 0 0 0 6-6.93z"/>
+        </svg>
+        <svg class="mic-mudo" viewBox="0 0 24 24">
+          <path d="M12 14.5a3 3 0 0 0 3-3V5.5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3z"/>
+          <path d="M17.5 11.5a5.5 5.5 0 0 1-11 0H5a7 7 0 0 0 6 6.93V21h2v-2.57a7 7 0 0 0 6-6.93z"/>
+          <line class="vao" x1="4.5" y1="3.5" x2="19.5" y2="20.5" />
+          <line class="risco" x1="4.5" y1="3.5" x2="19.5" y2="20.5" />
+        </svg>
+      </button>
+      <input id="entrada" type="text" placeholder="fala comigo…" autocomplete="off" />
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
